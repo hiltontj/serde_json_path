@@ -99,14 +99,11 @@ fn parse_dot_wildcard_shorthand(input: &str) -> PResult<'_, Segment> {
 
 #[cfg_attr(feature = "trace", tracing::instrument(level = "trace", parent = None, ret, err))]
 fn parse_child_segment(input: &str) -> PResult<'_, Segment> {
-    preceded(
-        multispace0,
-        alt((
-            parse_dot_wildcard_shorthand,
-            parse_dot_member_name_shorthand,
-            parse_child_long_hand,
-        )),
-    )(input)
+    alt((
+        parse_dot_wildcard_shorthand,
+        parse_dot_member_name_shorthand,
+        parse_child_long_hand,
+    ))(input)
 }
 
 #[cfg_attr(feature = "trace", tracing::instrument(level = "trace", parent = None, ret, err))]
@@ -123,6 +120,7 @@ fn parse_descendant_segment(input: &str) -> PResult<'_, Segment> {
 
 #[cfg_attr(feature = "trace", tracing::instrument(level = "trace", parent = None, ret, err))]
 pub(crate) fn parse_segment(input: &str) -> PResult<'_, QuerySegment> {
+    let (input, _) = multispace0(input)?;
     alt((
         map(parse_descendant_segment, |inner| QuerySegment {
             kind: QuerySegmentKind::Descendant,

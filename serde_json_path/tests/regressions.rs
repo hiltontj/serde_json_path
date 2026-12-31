@@ -22,3 +22,20 @@ fn issue_60() {
     let path = JsonPath::parse("$[? match(@.foo, '|')]").expect("parses JSONPath");
     assert!(path.query(&value).is_empty());
 }
+
+#[test]
+fn issue_130() {
+    let value = json!({"a": [[{"b": 1}]]});
+    for (spaced, compact) in [
+        ("$ ..b", "$..b"),
+        ("$.a\t..[0]", "$.a..[0]"),
+        ("$\r\n..*", "$..*"),
+        ("$.a[?@ ..b]", "$.a[?@..b]"),
+    ] {
+        let expected = JsonPath::parse(compact).unwrap().query(&value).all();
+        assert!(!expected.is_empty());
+        let path = JsonPath::parse(spaced).unwrap();
+        assert_eq!(path.query(&value).all(), expected);
+    }
+    assert!(JsonPath::parse("$.. b").is_err());
+}
